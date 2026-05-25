@@ -1,0 +1,51 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:meal_all/provider/meals_provider.dart';
+
+enum Filter { glutenFree, lactoseFree, vegetarian, vegan }
+
+class FiltersNotifier extends StateNotifier<Map<Filter, bool>> {
+  FiltersNotifier()
+    : super({
+        Filter.glutenFree: false,
+        Filter.lactoseFree: false,
+        Filter.vegetarian: false,
+        Filter.vegan: false,
+      });
+
+  void setFilters(Map<Filter, bool> chosenFilters) {
+    state = chosenFilters;
+  }
+
+  void setFilter(Filter filter, bool isActive) {
+    // state[filter] = isActive; これはnot allowed!! mutating state
+    state = {...state, filter: isActive};
+  }
+}
+
+// <>に汎用型アノテーションを追加するのは、より良いタイピングサポートを得るため
+final filterProvider =
+    StateNotifierProvider<FiltersNotifier, Map<Filter, bool>>((ref) {
+      return FiltersNotifier();
+    });
+
+final filteredMealProvider = Provider((ref) {
+  final meals = ref.watch(mealProvider);
+  final activeFilters = ref.watch(filterProvider);
+
+  return meals.where((meal) {
+    if (activeFilters[Filter.glutenFree]! && !meal.isGlutenFree) {
+      return false;
+    }
+    if (activeFilters[Filter.lactoseFree]! && !meal.isLactoseFree) {
+      return false;
+    }
+    if (activeFilters[Filter.vegetarian]! && !meal.isVegetarian) {
+      return false;
+    }
+    if (activeFilters[Filter.vegan]! && !meal.isVegan) {
+      return false;
+    }
+    return true;
+  }).toList();
+});

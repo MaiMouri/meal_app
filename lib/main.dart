@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:meal_all/screens/categories.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meal_all/screens/tabs.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
@@ -13,7 +14,8 @@ final theme = ThemeData(
 );
 
 void main() {
-  runApp(const App());
+  // アプリ全体でriverpodを使えるようにするためProverScopeが必要
+  runApp(const ProviderScope(child: App()));
 }
 
 class App extends StatelessWidget {
@@ -21,6 +23,6 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(theme: theme, home: CategoriesScreen());
+    return MaterialApp(theme: theme, home: TabsScreen());
   }
 }
